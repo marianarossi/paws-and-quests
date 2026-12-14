@@ -14,6 +14,7 @@ const BASE := Vector2i(640, 360)
 
 static var path := PATH
 static var _values: Dictionary = {}
+static var _web_started := false
 
 
 static func value(key: String) -> Variant:
@@ -79,6 +80,9 @@ static func apply() -> void:
 		TranslationServer.set_locale(locale())
 	if DisplayServer.get_name() == "headless":
 		return
+	if OS.has_feature("web"):
+		_apply_web()
+		return
 	var window := (Engine.get_main_loop() as SceneTree).root
 	var full := bool(_values["fullscreen"])
 	var is_full := window.mode == Window.MODE_FULLSCREEN or window.mode == Window.MODE_EXCLUSIVE_FULLSCREEN
@@ -89,6 +93,16 @@ static func apply() -> void:
 		_fit_window.call_deferred(window)
 	if not OS.get_cmdline_args().has("--disable-vsync"):
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if _values["vsync"] else DisplayServer.VSYNC_DISABLED)
+
+
+static func _apply_web() -> void:
+	var window := (Engine.get_main_loop() as SceneTree).root
+	var is_full := window.mode == Window.MODE_FULLSCREEN or window.mode == Window.MODE_EXCLUSIVE_FULLSCREEN
+	if not _web_started:
+		_web_started = true
+		_values["fullscreen"] = is_full
+	elif bool(_values["fullscreen"]) != is_full:
+		window.mode = Window.MODE_FULLSCREEN if _values["fullscreen"] else Window.MODE_WINDOWED
 
 
 static func _fit_window(window: Window) -> void:

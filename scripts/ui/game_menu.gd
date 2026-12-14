@@ -172,7 +172,8 @@ func _set_page(page: StringName) -> void:
 			_button(&"MENU_CHARACTER", _set_page.bind(&"character"))
 			_button(&"MENU_OPTIONS", _set_page.bind(&"options"))
 			_button(&"MENU_CREDITS", _set_page.bind(&"credits"))
-			_button(&"MENU_QUIT", _quit)
+			if not OS.has_feature("web"):
+				_button(&"MENU_QUIT", _quit)
 		&"pause":
 			_button(&"MENU_RESUME", _choose.bind(resume_chosen))
 			if _can_skip and Settings.assist_on():
@@ -181,12 +182,14 @@ func _set_page(page: StringName) -> void:
 				_button(&"MENU_CHAPTERS", _set_page.bind(&"chapters"))
 			_button(&"MENU_OPTIONS", _set_page.bind(&"options"))
 			_button(&"MENU_TO_TITLE", _choose.bind(title_chosen))
-			_button(&"MENU_QUIT", _quit)
+			if not OS.has_feature("web"):
+				_button(&"MENU_QUIT", _quit)
 		&"options":
 			_slider(&"OPT_MUSIC", "music")
 			_slider(&"OPT_SFX", "sfx")
 			_toggle(&"OPT_FULLSCREEN", "fullscreen")
-			_toggle(&"OPT_VSYNC", "vsync")
+			if not OS.has_feature("web"):
+				_toggle(&"OPT_VSYNC", "vsync")
 			_items.append({"key": &"OPT_LANGUAGE", "setting": "language", "kind": &"choice", "do": _cycle_language.bind(1)})
 			_button(&"MENU_ASSIST", _set_page.bind(&"assist"))
 			_button(&"MENU_BACK", _go_back)

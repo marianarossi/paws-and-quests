@@ -148,7 +148,7 @@ func _all_key_names(action: StringName) -> Array[String]:
 
 
 func _keyboard_name(event: InputEventKey, code: Key) -> String:
-	if event.keycode == KEY_NONE and DisplayServer.get_name() != "headless":
+	if event.keycode == KEY_NONE and DisplayServer.get_name() != "headless" and not OS.has_feature("web"):
 		code = DisplayServer.keyboard_get_keycode_from_physical(code)
 	return OS.get_keycode_string(code).to_upper()
 
@@ -172,7 +172,7 @@ func _key_name(token: String) -> String:
 					code = event.physical_keycode
 				if code in MODIFIERS and action in SKIP_MODIFIER and not allow_modifier:
 					continue
-				if event.keycode == KEY_NONE and DisplayServer.get_name() != "headless":
+				if event.keycode == KEY_NONE and DisplayServer.get_name() != "headless" and not OS.has_feature("web"):
 					code = DisplayServer.keyboard_get_keycode_from_physical(code)
 				return OS.get_keycode_string(code).to_upper()
 	return token.to_upper()
