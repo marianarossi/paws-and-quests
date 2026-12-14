@@ -205,11 +205,8 @@ func _set_page(page: StringName) -> void:
 		&"credits":
 			_button(&"MENU_BACK", _go_back)
 		&"character":
-			var look := HeroLook.current()
 			for piece: String in ["skin", "hair", "beard", "eyes", "jacket", "pack", "pants", "boots",
 					"hat", "hat_color", "glasses", "scarf", "scarf_color"]:
-				if piece == "hat_color" and look["hat"] == "none" or piece == "scarf_color" and look["scarf"] == "none":
-					continue
 				_items.append({"key": StringName("LOOK_" + piece.to_upper()), "setting": piece, "kind": &"look",
 					"do": _cycle_look.bind(piece, 1)})
 			_button(&"LOOK_RANDOMIZE", _randomize_look)
@@ -355,6 +352,7 @@ func _make_value(item: Dictionary) -> Control:
 func _refresh_value(value: Control, item: Dictionary) -> void:
 	if item["kind"] == &"look":
 		_refresh_look_value(value, item["setting"])
+		value.modulate.a = 0.35 if _is_disabled(item) else 1.0
 		return
 	var current: Variant = Settings.value(item["setting"])
 	if item["kind"] == &"slider":
@@ -441,7 +439,10 @@ func _adjust(step: int) -> void:
 
 
 func _is_disabled(item: Dictionary) -> bool:
-	return String(item.get("setting", "")).begins_with("assist_") and not Settings.assist_on()
+	var setting := String(item.get("setting", ""))
+	if item.get("kind") == &"look" and setting.ends_with("_color"):
+		return HeroLook.current()[setting.trim_suffix("_color")] == "none"
+	return setting.begins_with("assist_") and not Settings.assist_on()
 
 
 func _cycle_language(step: int) -> void:
@@ -558,6 +559,8 @@ func _row_width() -> float:
 
 
 func _cycle_look(piece: String, step: int) -> void:
+	if _is_disabled(_items[_index]):
+		return
 	var had: String = HeroLook.current()[piece]
 	HeroLook.cycle(piece, step)
 	AudioManager.play_sfx(&"menu_move", 0.0, 0.0)

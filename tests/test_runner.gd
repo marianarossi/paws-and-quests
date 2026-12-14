@@ -594,10 +594,15 @@ func _test_character() -> void:
 	menu._focus(&"LOOK_JACKET")
 	menu._adjust(1)
 	var jacket := str(Settings.value("look_jacket"))
-	var no_hat_color: bool = not keys.call().has(&"LOOK_HAT_COLOR")
+	var hat_row := func() -> Dictionary:
+		for item: Dictionary in menu._items:
+			if item["key"] == &"LOOK_HAT_COLOR":
+				return item
+		return {}
+	var no_hat_color: bool = not hat_row.call().is_empty() and menu._is_disabled(hat_row.call())
 	menu._focus(&"LOOK_HAT")
 	menu._adjust(1)
-	var hat_color: bool = keys.call().has(&"LOOK_HAT_COLOR")
+	var hat_color: bool = not hat_row.call().is_empty() and not menu._is_disabled(hat_row.call())
 	var previewed := menu._preview != null and menu._preview.material == HeroLook.material() \
 		and menu._preview.sprite_frames == HeroLook.frames(HeroLook.current())
 	for piece: StringName in [&"LOOK_BEARD", &"LOOK_GLASSES"]:
